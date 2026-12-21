@@ -30,8 +30,8 @@ The main application at `https://www.docsansar.com/tools/website-seo-toolkit/` l
 
 ## Branding and themes
 
-- Doc Sansar wordmark treatment, green/emerald accent palette and consistent navigation.
-- Responsive light theme by default, with a user-selectable dark theme.
+- Retain the Doc Sansar product identity while following the Student Calculator UI system: DM Sans and Space Grotesk typography, a restrained violet accent, slate/neutral surfaces, compact navigation and spacious tool panels.
+- Responsive light theme by default, with a user-selectable dark theme using the matching slate palette.
 - Theme preference is stored locally in the browser and shared between the main workspace and landing pages.
 - Shared styles keep tool pages visually consistent while preserving a readable editorial layout.
 
