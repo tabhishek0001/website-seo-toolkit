@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const path = require('node:path');
 const assert = require('node:assert/strict');
 const html = fs.readFileSync('index.html', 'utf8');
 const js = fs.readFileSync('app.js', 'utf8');
@@ -13,10 +14,26 @@ const referencedIds = [...js.matchAll(/\$\(['"]([A-Za-z][\w-]*)['"]\)/g)].map(ma
 const missing = [...new Set(referencedIds)].filter(id => !idSet.has(id) && !dynamicIds.has(id));
 assert.deepEqual(missing, [], 'JavaScript references missing HTML ids: ' + missing.join(', '));
 const tabs = [...html.matchAll(/data-tab=["']([^"']+)["']/g)].map(match => match[1]);
-for (const tab of tabs) {
-  assert.ok(html.includes('id="' + tab + '"') || html.includes("id='" + tab + "'"), 'Missing panel for tab: ' + tab);
-}
+for (const tab of tabs) assert.ok(html.includes('id="' + tab + '"') || html.includes("id='" + tab + "'"), 'Missing panel for tab: ' + tab);
 assert.match(html, /href=["']styles\.css["']/, 'Stylesheet is not linked');
 assert.match(html, /src=["']app\.js["']/, 'Application script is not linked');
+assert.match(html, /rel="canonical" href="https:\/\/www\.docsansar\.com\/tools\/website-seo-toolkit\//, 'Main canonical URL missing');
+assert.match(html, /class="tool-directory"/, 'Crawlable tool directory missing');
+assert.match(css, /body\.dark/, 'Dark theme styles missing');
+assert.match(css, /--accent:#087f5b/, 'Doc Sansar green theme token missing');
+const slugs = ['page-audit','social-preview','serp-preview','meta-tag-generator','content-keyword-analyzer','robots-sitemap-validator','schema-jsonld-validator','url-utm-builder'];
+const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+for (const slug of slugs) {
+  const pagePath = path.join(slug, 'index.html');
+  assert.ok(fs.existsSync(pagePath), 'Missing SEO landing page: ' + pagePath);
+  const page = fs.readFileSync(pagePath, 'utf8');
+  assert.match(page, /<title>[^<]+<\/title>/, slug + ': title missing');
+  assert.match(page, /<meta name="description" content="[^"]+"/, slug + ': description missing');
+  assert.match(page, new RegExp('rel="canonical" href="https://www\\.docsansar\\.com/tools/website-seo-toolkit/' + slug + '/"'), slug + ': canonical missing');
+  assert.match(page, /"@type":"FAQPage"/, slug + ': FAQ structured data missing');
+  assert.match(page, /href="\.\.\/?\?tool=/, slug + ': app launch link missing');
+  assert.ok(sitemap.includes('https://www.docsansar.com/tools/website-seo-toolkit/' + slug + '/'), slug + ': sitemap entry missing');
+}
+assert.match(sitemap, /<urlset[^>]+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/, 'Sitemap namespace missing');
 assert.ok(css.length > 1000, 'Stylesheet unexpectedly empty');
-console.log('Static validation passed: unique ids, tab panels, JS bindings and assets.');
+console.log('Static validation passed: app bindings, brand theme, 8 SEO pages, metadata, structured data and sitemap.');
