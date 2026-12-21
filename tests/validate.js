@@ -20,9 +20,13 @@ assert.match(html, /src=["']app\.js["']/, 'Application script is not linked');
 assert.match(html, /rel="canonical" href="https:\/\/www\.docsansar\.com\/tools\/website-seo-toolkit\//, 'Main canonical URL missing');
 assert.match(html, /class="tool-directory"/, 'Crawlable tool directory missing');
 assert.match(css, /body\.dark/, 'Dark theme styles missing');
-assert.match(css, /--accent:#6658e8/, 'Doc Sansar green theme token missing');
+assert.match(css, /--accent:#6658e8/, 'Student Calculator purple accent token missing');
+assert.match(css, /Space Grotesk/, 'Student Calculator heading font missing');
+assert.match(css, /DM Sans/, 'Student Calculator body font missing');
 const slugs = ['page-audit','social-preview','serp-preview','meta-tag-generator','content-keyword-analyzer','robots-sitemap-validator','schema-jsonld-validator','url-utm-builder'];
 const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
+const canonicals = [];
+const pageTitles = [];
 for (const slug of slugs) {
   const pagePath = path.join(slug, 'index.html');
   assert.ok(fs.existsSync(pagePath), 'Missing SEO landing page: ' + pagePath);
@@ -30,10 +34,17 @@ for (const slug of slugs) {
   assert.match(page, /<title>[^<]+<\/title>/, slug + ': title missing');
   assert.match(page, /<meta name="description" content="[^"]+"/, slug + ': description missing');
   assert.match(page, new RegExp('rel="canonical" href="https://www\\.docsansar\\.com/tools/website-seo-toolkit/' + slug + '/"'), slug + ': canonical missing');
+  assert.match(page, /"@type":"WebApplication"/, slug + ': WebApplication structured data missing');
   assert.match(page, /"@type":"FAQPage"/, slug + ': FAQ structured data missing');
+  assert.match(page, /<meta name="robots" content="index,follow"/, slug + ': explicit indexability missing');
+  canonicals.push((page.match(/<link rel="canonical" href="([^"]+)"/) || [])[1]);
+  pageTitles.push((page.match(/<title>([^<]+)<\/title>/) || [])[1]);
   assert.match(page, /href="\.\.\/?\?tool=/, slug + ': app launch link missing');
   assert.ok(sitemap.includes('https://www.docsansar.com/tools/website-seo-toolkit/' + slug + '/'), slug + ': sitemap entry missing');
 }
+assert.equal(new Set(canonicals).size, slugs.length, 'SEO landing page canonicals must be unique');
+assert.equal(new Set(pageTitles).size, slugs.length, 'SEO landing page titles must be unique');
+assert.equal((sitemap.match(/<loc>/g) || []).length, slugs.length + 1, 'Sitemap must include the homepage and every tool page');
 assert.match(sitemap, /<urlset[^>]+xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9"/, 'Sitemap namespace missing');
 assert.ok(css.length > 1000, 'Stylesheet unexpectedly empty');
 console.log('Static validation passed: app bindings, brand theme, 8 SEO pages, metadata, structured data and sitemap.');
