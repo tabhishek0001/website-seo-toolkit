@@ -13,7 +13,9 @@ const referencedIds = [...js.matchAll(/\$\(['"]([A-Za-z][\w-]*)['"]\)/g)].map(ma
 const missing = [...new Set(referencedIds)].filter(id => !idSet.has(id) && !dynamicIds.has(id));
 assert.deepEqual(missing, [], 'JavaScript references missing HTML ids: ' + missing.join(', '));
 const tabs = [...html.matchAll(/data-tab=["']([^"']+)["']/g)].map(match => match[1]);
-for (const tab of tabs) assert.match(html, new RegExp('<section\\s+id=["']' + tab + '["']'), 'Missing panel for tab: ' + tab);
+for (const tab of tabs) {
+  assert.ok(html.includes('id="' + tab + '"') || html.includes("id='" + tab + "'"), 'Missing panel for tab: ' + tab);
+}
 assert.match(html, /href=["']styles\.css["']/, 'Stylesheet is not linked');
 assert.match(html, /src=["']app\.js["']/, 'Application script is not linked');
 assert.ok(css.length > 1000, 'Stylesheet unexpectedly empty');
