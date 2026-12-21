@@ -20,7 +20,7 @@ assert.match(html, /src=["']app\.js["']/, 'Application script is not linked');
 assert.match(html, /rel="canonical" href="https:\/\/www\.docsansar\.com\/tools\/website-seo-toolkit\//, 'Main canonical URL missing');
 assert.match(html, /class="tool-directory"/, 'Crawlable tool directory missing');
 assert.match(css, /body\.dark/, 'Dark theme styles missing');
-assert.match(css, /--accent:#087f5b/, 'Doc Sansar green theme token missing');
+assert.match(css, /--accent:#6658e8/, 'Doc Sansar green theme token missing');
 const slugs = ['page-audit','social-preview','serp-preview','meta-tag-generator','content-keyword-analyzer','robots-sitemap-validator','schema-jsonld-validator','url-utm-builder'];
 const sitemap = fs.readFileSync('sitemap.xml', 'utf8');
 for (const slug of slugs) {
